@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS INFINITY — AI Call Center Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@100;200;300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #050a14;
+  --bg-secondary: #080f1e;
+  --bg-card: #0b1628;
+  --bg-card2: #0d1a30;
+  --accent-cyan: #00d4ff;
+  --accent-blue: #0066ff;
+  --accent-purple: #7b2fff;
+  --accent-green: #00ff88;
+  --accent-orange: #ff6b00;
+  --accent-red: #ff2d55;
+  --accent-yellow: #ffd500;
+  --text-primary: #e8f4ff;
+  --text-secondary: #7a9cc0;
+  --text-muted: #3a5570;
+  --border: #0d2540;
+  --border-bright: #1a3a5c;
+  --glow-cyan: 0 0 20px rgba(0,212,255,0.3);
+  --glow-green: 0 0 20px rgba(0,255,136,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg-primary);font-family:'Exo 2',sans-serif;color:var(--text-primary);overflow-x:hidden;min-height:100vh;}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.012) 2px,rgba(0,212,255,0.012) 4px);pointer-events:none;z-index:9999;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:242px;background:linear-gradient(180deg,#080f1e,#050a14);border-right:1px solid var(--border-bright);display:flex;flex-direction:column;z-index:100;overflow:hidden;}
+.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan),var(--accent-purple));}
+.logo-area{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.logo-top{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;font-family:'Rajdhani',sans-serif;flex-shrink:0;animation:pulse-logo 3s ease-in-out infinite;}
+@keyframes pulse-logo{0%,100%{box-shadow:0 0 10px rgba(0,102,255,0.5);}50%{box-shadow:0 0 25px rgba(0,212,255,0.8);}}
+.logo-text{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;letter-spacing:2px;color:var(--accent-cyan);line-height:1.1;}
+.logo-sub{font-size:8px;letter-spacing:3px;color:var(--text-muted);font-weight:300;text-transform:uppercase;}
+.corp-badge{font-size:9px;letter-spacing:2px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;margin-top:6px;}
+.nav-section-title{font-size:9px;letter-spacing:3px;color:var(--text-muted);padding:14px 20px 6px;text-transform:uppercase;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:all 0.2s;position:relative;font-size:13px;font-weight:500;color:var(--text-secondary);letter-spacing:0.5px;}
+.nav-item:hover,.nav-item.active{color:var(--accent-cyan);background:rgba(0,212,255,0.05);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent-blue),var(--accent-cyan));border-radius:0 2px 2px 0;}
+.nav-icon{font-size:15px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--accent-red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;font-family:'Share Tech Mono',monospace;}
+.nav-badge.green{background:var(--accent-green);color:#000;}
+.nav-badge.orange{background:var(--accent-orange);}
+.nav-badge.cyan{background:var(--accent-cyan);color:#000;}
+.sidebar-footer{margin-top:auto;padding:14px 20px;border-top:1px solid var(--border);}
+.agent-status{display:flex;align-items:center;gap:10px;}
+.agent-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid var(--accent-cyan);flex-shrink:0;}
+.agent-info{flex:1;min-width:0;}
+.agent-name{font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.agent-role{font-size:10px;color:var(--text-muted);}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent-green);box-shadow:0 0 6px var(--accent-green);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+/* MAIN */
+.main{margin-left:242px;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{height:58px;background:rgba(8,15,30,0.97);border-bottom:1px solid var(--border-bright);display:flex;align-items:center;padding:0 24px;gap:20px;position:sticky;top:0;z-index:90;backdrop-filter:blur(10px);}
+.page-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:var(--text-primary);}
+.breadcrumb{font-size:11px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.topbar-stat{display:flex;align-items:center;gap:6px;font-size:11px;font-family:'Share Tech Mono',monospace;padding:5px 12px;border-radius:4px;border:1px solid var(--border-bright);background:rgba(0,212,255,0.03);}
+.topbar-stat .val{color:var(--accent-cyan);font-weight:700;font-size:13px;}
+.topbar-stat .lbl{color:var(--text-muted);}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:4px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--accent-green);letter-spacing:2px;font-family:'Rajdhani',sans-serif;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:blink 1s ease-in-out infinite;}
+.notif-btn{width:34px;height:34px;border-radius:6px;border:1px solid var(--border-bright);background:transparent;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.2s;position:relative;}
+.notif-btn:hover{color:var(--accent-cyan);border-color:var(--accent-cyan);}
+.notif-count{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--accent-red);border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;}
+.content{padding:24px;flex:1;}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:10px;}
+.section-title::before{content:'';width:4px;height:22px;background:linear-gradient(180deg,var(--accent-blue),var(--accent-cyan));border-radius:2px;}
+.btn{padding:7px 16px;border-radius:5px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-cyan{background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));color:#000;}
+.btn-cyan:hover{box-shadow:var(--glow-cyan);}
+.btn-outline{background:transparent;border:1px solid var(--border-bright);color:var(--text-secondary);}
+.btn-outline:hover{border-color:var(--accent-cyan);color:var(--accent-cyan);}
+
+/* GRIDS */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:24px;}
+
+/* KPI */
+.kpi-card{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:10px;padding:18px;position:relative;overflow:hidden;transition:all 0.3s;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card.cyan::before{background:linear-gradient(90deg,transparent,var(--accent-cyan),transparent);}
+.kpi-card.green::before{background:linear-gradient(90deg,transparent,var(--accent-green),transparent);}
+.kpi-card.blue::before{background:linear-gradient(90deg,transparent,var(--accent-blue),transparent);}
+.kpi-card.orange::before{background:linear-gradient(90deg,transparent,var(--accent-orange),transparent);}
+.kpi-card.purple::before{background:linear-gradient(90deg,transparent,var(--accent-purple),transparent);}
+.kpi-card.red::before{background:linear-gradient(90deg,transparent,var(--accent-red),transparent);}
+.kpi-card.yellow::before{background:linear-gradient(90deg,transparent,var(--accent-yellow),transparent);}
+.kpi-card:hover{transform:translateY(-2px);border-color:rgba(0,212,255,0.3);}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.kpi-icon{font-size:24px;}
+.kpi-trend{font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px;}
+.kpi-trend.up{color:var(--accent-green);}
+.kpi-trend.down{color:var(--accent-red);}
+.kpi-value{font-family:'Share Tech Mono',monospace;font-size:32px;font-weight:400;line-height:1;margin-bottom:4px;}
+.kpi-value.cyan{color:var(--accent-cyan);}
+.kpi-value.green{color:var(--accent-green);}
+.kpi-value.blue{color:var(--accent-blue);}
+.kpi-value.orange{color:var(--accent-orange);}
+.kpi-value.purple{color:var(--accent-purple);}
+.kpi-value.red{color:var(--accent-red);}
+.kpi-value.yellow{color:var(--accent-yellow);}
+.kpi-label{font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+.kpi-sub{font-size:11px;color:var(--text-secondary);margin-top:6px;}
+.mini-bar{margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.mini-bar-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.mini-bar-fill.cyan{background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));}
+.mini-bar-fill.green{background:linear-gradient(90deg,#00aa55,var(--accent-green));}
+.mini-bar-fill.orange{background:linear-gradient(90deg,#cc4400,var(--accent-orange));}
+.mini-bar-fill.red{background:linear-gradient(90deg,#cc0022,var(--accent-red));}
+
+/* PANEL */
+.panel{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:10px;overflow:hidden;}
+.panel-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(0,212,255,0.02);}
+.panel-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--accent-cyan);display:flex;align-items:center;gap:8px;}
+.panel-body{padding:16px;}
+
+/* TABLE */
+.agent-table{width:100%;border-collapse:collapse;}
+.agent-table th{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:600;}
+.agent-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid rgba(13,37,64,0.5);}
+.agent-table tr:hover td{background:rgba(0,212,255,0.03);}
+.agent-row-name{display:flex;align-items:center;gap:8px;}
+.mini-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.status-pill{padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;font-family:'Share Tech Mono',monospace;}
+.status-pill.online{background:rgba(0,255,136,0.15);color:var(--accent-green);border:1px solid rgba(0,255,136,0.3);}
+.status-pill.busy{background:rgba(255,107,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,107,0,0.3);}
+.status-pill.break{background:rgba(255,213,0,0.15);color:var(--accent-yellow);border:1px solid rgba(255,213,0,0.2);}
+.status-pill.offline{background:rgba(122,156,192,0.1);color:var(--text-muted);border:1px solid var(--border);}
+.status-pill.ai{background:rgba(0,102,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,102,255,0.3);}
+
+/* QUEUE */
+.queue-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(13,37,64,0.5);}
+.queue-item:last-child{border-bottom:none;}
+.queue-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.queue-info{flex:1;min-width:0;}
+.queue-name{font-size:13px;font-weight:500;color:var(--text-primary);}
+.queue-meta{font-size:11px;color:var(--text-muted);margin-top:1px;font-family:'Share Tech Mono',monospace;}
+.queue-stats{text-align:right;}
+.queue-count{font-family:'Share Tech Mono',monospace;font-size:18px;font-weight:700;line-height:1;}
+.queue-wait{font-size:10px;color:var(--text-muted);}
+
+/* CALL LOG */
+.call-log-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(13,37,64,0.4);font-size:12px;}
+.call-log-item:last-child{border-bottom:none;}
+.call-type-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.call-type-icon.inbound{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2);}
+.call-type-icon.outbound{background:rgba(0,102,255,0.1);border:1px solid rgba(0,102,255,0.2);}
+.call-type-icon.missed{background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.2);}
+.call-type-icon.bot{background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.2);}
+.call-number{font-family:'Share Tech Mono',monospace;color:var(--text-primary);flex:1;}
+.call-duration{font-family:'Share Tech Mono',monospace;color:var(--text-muted);}
+.call-time{color:var(--text-muted);font-size:11px;}
+
+/* SENTIMENT */
+.sentiment-bar-wrap{margin-bottom:12px;}
+.sentiment-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-bottom:4px;}
+.sentiment-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sentiment-fill{height:100%;border-radius:3px;}
+.sentiment-fill.positive{background:linear-gradient(90deg,#00aa55,var(--accent-green));}
+.sentiment-fill.neutral{background:linear-gradient(90deg,#334466,var(--accent-blue));}
+.sentiment-fill.negative{background:linear-gradient(90deg,#aa1122,var(--accent-red));}
+
+/* LIVE CALLS */
+.live-call-card{background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden;transition:all 0.2s;}
+.live-call-card:hover{border-color:rgba(0,212,255,0.3);}
+.live-call-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.live-call-card.active::before{background:var(--accent-green);}
+.live-call-card.hold::before{background:var(--accent-yellow);}
+.live-call-card.bot::before{background:var(--accent-purple);}
+.lccard-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.lccard-name{font-weight:600;font-size:13px;flex:1;}
+.lccard-timer{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent-cyan);}
+.lccard-channel{font-size:10px;background:rgba(0,212,255,0.1);border-radius:3px;padding:2px 6px;color:var(--accent-cyan);}
+.lccard-number{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:6px;}
+.waveform{height:24px;display:flex;align-items:center;gap:2px;margin-bottom:6px;}
+.wave-bar{width:3px;background:var(--accent-cyan);border-radius:1px;animation:wave-anim 1s ease-in-out infinite;}
+@keyframes wave-anim{0%,100%{height:4px;opacity:0.3;}50%{height:20px;opacity:1;}}
+.lccard-sentiment{display:flex;align-items:center;gap:6px;font-size:11px;}
+
+/* CHART */
+.chart-wrap{position:relative;height:140px;display:flex;align-items:flex-end;gap:6px;padding-top:10px;}
+.chart-bar-group{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:2px;}
+.chart-bar{width:100%;border-radius:3px 3px 0 0;transition:all 0.3s;cursor:pointer;min-height:4px;}
+.chart-bar:hover{opacity:0.8;filter:brightness(1.2);}
+.chart-bar.inbound{background:linear-gradient(180deg,var(--accent-cyan),rgba(0,212,255,0.4));}
+.chart-bar.outbound{background:linear-gradient(180deg,var(--accent-blue),rgba(0,102,255,0.4));}
+.chart-bar.bot{background:linear-gradient(180deg,var(--accent-purple),rgba(123,47,255,0.4));}
+.chart-label{font-size:9px;color:var(--text-muted);margin-top:4px;font-family:'Share Tech Mono',monospace;}
+.chart-legend{display:flex;gap:14px;margin-top:8px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-secondary);}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+.legend-dot.cyan{background:var(--accent-cyan);}
+.legend-dot.blue{background:var(--accent-blue);}
+.legend-dot.purple{background:var(--accent-purple);}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.donut-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;}
+.donut-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.donut-legend-val{font-family:'Share Tech Mono',monospace;color:var(--text-primary);font-size:13px;font-weight:700;margin-left:auto;}
+
+/* IVR */
+.ivr-flow{display:flex;flex-direction:column;gap:8px;}
+.ivr-node{display:flex;align-items:center;gap:10px;background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:10px 14px;}
+.ivr-node-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ivr-node-text{flex:1;}
+.ivr-node-title{font-size:12px;font-weight:600;color:var(--text-primary);}
+.ivr-node-sub{font-size:10px;color:var(--text-muted);}
+.ivr-node-stat{font-family:'Share Tech Mono',monospace;font-size:12px;}
+.ivr-connector{width:2px;height:8px;background:var(--border-bright);margin-left:24px;}
+
+/* WHATSAPP */
+.wa-sidebar{width:200px;border-right:1px solid var(--border);overflow-y:auto;}
+.wa-chat-item{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-bottom:1px solid rgba(13,37,64,0.5);transition:background 0.2s;}
+.wa-chat-item:hover,.wa-chat-item.active{background:rgba(0,212,255,0.05);}
+.wa-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.wa-chat-info{flex:1;min-width:0;}
+.wa-chat-name{font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wa-chat-preview{font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wa-unread{background:var(--accent-green);color:#000;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+.wa-messages{flex:1;display:flex;flex-direction:column;gap:8px;padding:14px;overflow-y:auto;}
+.wa-msg{max-width:70%;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.4;}
+.wa-msg.user{background:rgba(0,102,255,0.2);border:1px solid rgba(0,102,255,0.3);align-self:flex-end;color:var(--text-primary);border-radius:10px 10px 0 10px;}
+.wa-msg.agent{background:var(--bg-card2);border:1px solid var(--border-bright);align-self:flex-start;color:var(--text-primary);border-radius:10px 10px 10px 0;}
+.wa-msg.bot{background:rgba(123,47,255,0.15);border:1px solid rgba(123,47,255,0.3);align-self:flex-start;color:var(--text-primary);border-radius:10px 10px 10px 0;}
+.wa-msg-time{font-size:9px;color:var(--text-muted);margin-top:3px;text-align:right;font-family:'Share Tech Mono',monospace;}
+.wa-msg-sender{font-size:9px;color:var(--text-muted);margin-bottom:2px;}
+.wa-input-area{border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;align-items:center;}
+.wa-input{flex:1;background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:20px;padding:7px 14px;font-size:12px;color:var(--text-primary);font-family:'Exo 2',sans-serif;outline:none;}
+.wa-input:focus{border-color:var(--accent-cyan);}
+.wa-send-btn{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));border:none;cursor:pointer;color:#000;display:flex;align-items:center;justify-content:center;font-size:14px;}
+
+/* EMAIL */
+.email-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid rgba(13,37,64,0.5);cursor:pointer;transition:background 0.2s;}
+.email-item:hover,.email-item.selected{background:rgba(0,212,255,0.04);}
+.email-item.unread{border-left:3px solid var(--accent-cyan);}
+.email-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.email-info{flex:1;min-width:0;}
+.email-sender{font-size:12px;font-weight:700;color:var(--text-primary);}
+.email-subject{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-preview{font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-meta{text-align:right;}
+.email-time{font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;}
+.email-tags{display:flex;gap:4px;justify-content:flex-end;margin-top:3px;}
+.email-tag{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;}
+.email-tag.urgent{background:rgba(255,45,85,0.2);color:var(--accent-red);}
+.email-tag.sales{background:rgba(0,255,136,0.2);color:var(--accent-green);}
+.email-tag.support{background:rgba(0,102,255,0.2);color:var(--accent-cyan);}
+.email-tag.billing{background:rgba(255,213,0,0.2);color:var(--accent-yellow);}
+.email-tag.ai{background:rgba(123,47,255,0.2);color:var(--accent-purple);}
+
+/* QA */
+.qa-card{background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;margin-bottom:8px;}
+.qa-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.qa-agent-name{font-size:13px;font-weight:600;}
+.qa-score{font-family:'Share Tech Mono',monospace;font-size:22px;font-weight:700;}
+.qa-score.excellent{color:var(--accent-green);}
+.qa-score.good{color:var(--accent-cyan);}
+.qa-score.average{color:var(--accent-yellow);}
+.qa-score.poor{color:var(--accent-red);}
+.qa-criteria{display:flex;flex-direction:column;gap:5px;}
+.qa-criterion{display:flex;align-items:center;gap:8px;font-size:11px;}
+.qa-crit-label{color:var(--text-secondary);flex:1;}
+.qa-crit-score{font-family:'Share Tech Mono',monospace;width:30px;text-align:right;}
+.qa-crit-bar{flex:2;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.qa-crit-fill{height:100%;border-radius:2px;}
+
+/* AI ASSIST */
+.ai-assist-box{background:linear-gradient(135deg,rgba(123,47,255,0.1),rgba(0,102,255,0.05));border:1px solid rgba(123,47,255,0.3);border-radius:8px;padding:12px;margin-bottom:10px;position:relative;}
+.ai-assist-box::before{content:'🤖 AI ASSIST';position:absolute;top:-8px;left:12px;background:var(--bg-card);font-size:9px;font-weight:700;letter-spacing:2px;color:var(--accent-purple);padding:0 6px;font-family:'Rajdhani',sans-serif;}
+.ai-suggestion{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.ai-suggestion strong{color:var(--text-primary);}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--border-bright);}
+.tab{padding:8px 18px;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-family:'Rajdhani',sans-serif;}
+.tab:hover{color:var(--text-secondary);}
+.tab.active{color:var(--accent-cyan);border-bottom-color:var(--accent-cyan);}
+
+.module-container{display:none;}
+.module-container.active{display:block;}
+
+/* DIALER */
+.dialer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0;}
+.dial-btn{background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center;cursor:pointer;transition:all 0.2s;color:var(--text-primary);font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;}
+.dial-btn:hover{background:rgba(0,212,255,0.08);border-color:var(--accent-cyan);color:var(--accent-cyan);}
+.dial-btn span{display:block;font-size:8px;letter-spacing:2px;color:var(--text-muted);margin-top:2px;font-weight:400;}
+.dialer-display{background:var(--bg-primary);border:1px solid var(--border-bright);border-radius:8px;padding:14px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--accent-cyan);letter-spacing:3px;margin-bottom:10px;}
+
+/* CAMPAIGN */
+.campaign-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(13,37,64,0.5);}
+.campaign-name{font-size:13px;font-weight:600;flex:1;}
+.campaign-progress-wrap{flex:2;}
+.campaign-progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.campaign-progress-fill{height:100%;border-radius:3px;}
+.campaign-stats{display:flex;gap:16px;}
+.campaign-stat{text-align:center;}
+.campaign-stat-val{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:700;}
+.campaign-stat-lbl{font-size:9px;color:var(--text-muted);letter-spacing:1px;}
+
+/* WFM */
+.schedule-grid{display:grid;grid-template-columns:80px repeat(8,1fr);gap:2px;font-size:10px;}
+.schedule-header{font-size:9px;color:var(--text-muted);letter-spacing:1px;text-align:center;padding:4px 2px;}
+.schedule-agent-name{font-size:11px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;padding:3px 0;}
+.schedule-slot{height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;letter-spacing:1px;}
+.schedule-slot.online{background:rgba(0,255,136,0.2);color:var(--accent-green);border:1px solid rgba(0,255,136,0.3);}
+.schedule-slot.break{background:rgba(255,213,0,0.15);color:var(--accent-yellow);border:1px solid rgba(255,213,0,0.2);}
+.schedule-slot.lunch{background:rgba(255,107,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,107,0,0.2);}
+.schedule-slot.off{background:rgba(13,37,64,0.5);color:var(--text-muted);border:1px solid var(--border);}
+.schedule-slot.training{background:rgba(0,102,255,0.15);color:var(--accent-blue);border:1px solid rgba(0,102,255,0.2);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg-primary);}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:2px;}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.kpi-card,.panel{animation:fadeInUp 0.4s ease forwards;}
+
+@media(max-width:1400px){.grid-4{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-top">
+      <div class="logo-icon">NI</div>
+      <div>
+        <div class="logo-text">NEXUS INFINITY</div>
+        <div class="logo-sub">Corporation</div>
+      </div>
+    </div>
+    <div class="corp-badge">AI CONTACT CENTER v4.2.1</div>
+  </div>
+
+  <div class="nav-section-title">Main</div>
+  <div class="nav-item active" onclick="showModule('dashboard')"><span class="nav-icon">⬡</span> General Dashboard</div>
+  <div class="nav-item" onclick="showModule('realtime')"><span class="nav-icon">📡</span> Real-Time Monitor<span class="nav-badge green">LIVE</span></div>
+
+  <div class="nav-section-title">Channels</div>
+  <div class="nav-item" onclick="showModule('voz')"><span class="nav-icon">📞</span> Call Center<span class="nav-badge">14</span></div>
+  <div class="nav-item" onclick="showModule('whatsapp')"><span class="nav-icon">💬</span> Corporate WhatsApp<span class="nav-badge green">7</span></div>
+  <div class="nav-item" onclick="showModule('email')"><span class="nav-icon">📧</span> Corporate Email<span class="nav-badge orange">23</span></div>
+
+  <div class="nav-section-title">Artificial Intelligence</div>
+  <div class="nav-item" onclick="showModule('bot')"><span class="nav-icon">🤖</span> Conversational Bot<span class="nav-badge cyan">AI</span></div>
+  <div class="nav-item" onclick="showModule('ivr')"><span class="nav-icon">🔀</span> Smart IVR</div>
+  <div class="nav-item" onclick="showModule('analytics')"><span class="nav-icon">📊</span> Speech Analytics</div>
+
+  <div class="nav-section-title">Management</div>
+  <div class="nav-item" onclick="showModule('agentes')"><span class="nav-icon">👨‍💼</span> Agents & WFM</div>
+  <div class="nav-item" onclick="showModule('campanas')"><span class="nav-icon">📲</span> Outbound Campaigns</div>
+  <div class="nav-item" onclick="showModule('qa')"><span class="nav-icon">✅</span> Quality Assurance</div>
+  <div class="nav-item" onclick="showModule('reportes')"><span class="nav-icon">📈</span> Reports & BI</div>
+
+  <div class="nav-section-title">System</div>
+  <div class="nav-item"><span class="nav-icon">🔐</span> Security & Compliance</div>
+  <div class="nav-item"><span class="nav-icon">⚙️</span> Administration</div>
+
+  <div class="sidebar-footer">
+    <div class="agent-status">
+      <div class="agent-avatar">SM</div>
+      <div class="agent-info">
+        <div class="agent-name">Sup. Mitchell</div>
+        <div class="agent-role">Senior Supervisor</div>
+      </div>
+      <div class="status-dot"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">GENERAL DASHBOARD</div>
+      <div class="breadcrumb">NEXUS INFINITY / CALL CENTER AI / <span id="breadcrumb-sub">OVERVIEW</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-stat"><span class="lbl">SLA</span><span class="val">94.7%</span></div>
+      <div class="topbar-stat"><span class="lbl">AGENTS</span><span class="val" style="color:var(--accent-green)">38/42</span></div>
+      <div class="topbar-stat"><span class="lbl">UPTIME</span><span class="val">99.98%</span></div>
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <button class="notif-btn">🔔<span class="notif-count">5</span></button>
+      <button class="notif-btn">⚡</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ======== DASHBOARD ======== -->
+    <div id="module-dashboard" class="module-container active">
+      <div class="grid-4">
+        <div class="kpi-card cyan">
+          <div class="kpi-top"><span class="kpi-icon">📞</span><span class="kpi-trend up">↑ 12%</span></div>
+          <div class="kpi-value cyan">1,847</div>
+          <div class="kpi-label">Calls Today</div>
+          <div class="kpi-sub">847 Inbound · 1,000 Outbound</div>
+          <div class="mini-bar"><div class="mini-bar-fill cyan" style="width:74%"></div></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span class="kpi-icon">⏱️</span><span class="kpi-trend up">↑ 8%</span></div>
+          <div class="kpi-value green">2:34</div>
+          <div class="kpi-label">AHT — Avg Handle Time</div>
+          <div class="kpi-sub">Target: &lt; 3:00 min ✓</div>
+          <div class="mini-bar"><div class="mini-bar-fill green" style="width:85%"></div></div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-top"><span class="kpi-icon">🚨</span><span class="kpi-trend down">↓ 3%</span></div>
+          <div class="kpi-value orange">4.2%</div>
+          <div class="kpi-label">Abandonment Rate</div>
+          <div class="kpi-sub">Target: &lt; 5% ✓</div>
+          <div class="mini-bar"><div class="mini-bar-fill orange" style="width:42%"></div></div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-top"><span class="kpi-icon">😊</span><span class="kpi-trend up">↑ 5%</span></div>
+          <div class="kpi-value" style="color:var(--accent-blue)">87</div>
+          <div class="kpi-label">NPS — Net Promoter Score</div>
+          <div class="kpi-sub">Excellent · Top 10% industry</div>
+          <div class="mini-bar"><div class="mini-bar-fill cyan" style="width:87%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi-card purple">
+          <div class="kpi-top"><span class="kpi-icon">🤖</span><span class="kpi-trend up">↑ 22%</span></div>
+          <div class="kpi-value purple">68%</div>
+          <div class="kpi-label">AI Resolution Rate</div>
+          <div class="kpi-sub">No human intervention</div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:68%;background:linear-gradient(90deg,#5510cc,var(--accent-purple))"></div></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span class="kpi-icon">💬</span><span class="kpi-trend up">↑ 18%</span></div>
+          <div class="kpi-value green">312</div>
+          <div class="kpi-label">Active WhatsApp Chats</div>
+          <div class="kpi-sub">287 Bot · 25 Agent</div>
+          <div class="mini-bar"><div class="mini-bar-fill green" style="width:62%"></div></div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-top"><span class="kpi-icon">📧</span><span class="kpi-trend up">↑ 4%</span></div>
+          <div class="kpi-value yellow">156</div>
+          <div class="kpi-label">Emails in Queue</div>
+          <div class="kpi-sub">Avg response: 18 min</div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:56%;background:linear-gradient(90deg,#aa8800,var(--accent-yellow))"></div></div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-top"><span class="kpi-icon">⚡</span><span class="kpi-trend up">↑ 2%</span></div>
+          <div class="kpi-value red">28s</div>
+          <div class="kpi-label">ASA — Avg Speed of Answer</div>
+          <div class="kpi-sub">Target: &lt; 30s ✓</div>
+          <div class="mini-bar"><div class="mini-bar-fill red" style="width:93%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📊 INTERACTION VOLUME — TODAY</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Week</button>
+              <button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">Today</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap">
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:55%"></div><div class="chart-bar outbound" style="height:40%"></div><div class="chart-bar bot" style="height:65%"></div><div class="chart-label">7AM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:70%"></div><div class="chart-bar outbound" style="height:55%"></div><div class="chart-bar bot" style="height:80%"></div><div class="chart-label">8AM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:90%"></div><div class="chart-bar outbound" style="height:70%"></div><div class="chart-bar bot" style="height:95%"></div><div class="chart-label">9AM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:85%"></div><div class="chart-bar outbound" style="height:80%"></div><div class="chart-bar bot" style="height:88%"></div><div class="chart-label">10AM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:75%"></div><div class="chart-bar outbound" style="height:90%"></div><div class="chart-bar bot" style="height:70%"></div><div class="chart-label">11AM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:60%"></div><div class="chart-bar outbound" style="height:75%"></div><div class="chart-bar bot" style="height:55%"></div><div class="chart-label">12PM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:65%"></div><div class="chart-bar outbound" style="height:60%"></div><div class="chart-bar bot" style="height:72%"></div><div class="chart-label">1PM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:80%"></div><div class="chart-bar outbound" style="height:85%"></div><div class="chart-bar bot" style="height:85%"></div><div class="chart-label">2PM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:95%"></div><div class="chart-bar outbound" style="height:78%"></div><div class="chart-bar bot" style="height:92%"></div><div class="chart-label">3PM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:78%"></div><div class="chart-bar outbound" style="height:65%"></div><div class="chart-bar bot" style="height:75%"></div><div class="chart-label">4PM</div></div>
+              <div class="chart-bar-group"><div class="chart-bar inbound" style="height:55%"></div><div class="chart-bar outbound" style="height:45%"></div><div class="chart-bar bot" style="height:60%"></div><div class="chart-label">5PM</div></div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot cyan"></div> Inbound (847)</div>
+              <div class="legend-item"><div class="legend-dot blue"></div> Outbound (1,000)</div>
+              <div class="legend-item"><div class="legend-dot purple"></div> AI Bot (2,341)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🎯 RESOLUTION BY CHANNEL</div></div>
+          <div class="panel-body">
+            <div class="donut-wrap">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--border)" stroke-width="14"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--accent-purple)" stroke-width="14" stroke-dasharray="251" stroke-dashoffset="80" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--accent-cyan)" stroke-width="14" stroke-dasharray="251" stroke-dashoffset="158" stroke-linecap="round" transform="rotate(5 55 55)"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--accent-green)" stroke-width="14" stroke-dasharray="251" stroke-dashoffset="205" stroke-linecap="round" transform="rotate(113 55 55)"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="var(--accent-orange)" stroke-width="14" stroke-dasharray="251" stroke-dashoffset="233" stroke-linecap="round" transform="rotate(162 55 55)"/>
+                <text x="55" y="51" text-anchor="middle" fill="var(--accent-cyan)" font-size="14" font-family="'Share Tech Mono'" font-weight="700">4,500</text>
+                <text x="55" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="8" font-family="'Exo 2'">TOTAL</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--accent-purple)"></div><span style="font-size:11px;color:var(--text-secondary)">AI Bot</span><div class="donut-legend-val" style="color:var(--accent-purple)">68%</div></div>
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--accent-cyan)"></div><span style="font-size:11px;color:var(--text-secondary)">Voice</span><div class="donut-legend-val" style="color:var(--accent-cyan)">18%</div></div>
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--accent-green)"></div><span style="font-size:11px;color:var(--text-secondary)">WhatsApp</span><div class="donut-legend-val" style="color:var(--accent-green)">8%</div></div>
+                <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--accent-orange)"></div><span style="font-size:11px;color:var(--text-secondary)">Email</span><div class="donut-legend-val" style="color:var(--accent-orange)">6%</div></div>
+              </div>
+            </div>
+            <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:11px;color:var(--text-muted)">FCR — First Contact Resolution</span>
+                <span style="font-family:'Share Tech Mono';font-size:13px;color:var(--accent-green)">78.4%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="font-size:11px;color:var(--text-muted)">CSAT — Customer Satisfaction</span>
+                <span style="font-family:'Share Tech Mono';font-size:13px;color:var(--accent-cyan)">4.7/5.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">👨‍💼 AGENT STATUS — REAL TIME</div>
+            <span style="font-size:11px;color:var(--text-muted);font-family:'Share Tech Mono'">38 / 42 ONLINE</span>
+          </div>
+          <div class="panel-body" style="padding:0">
+            <table class="agent-table">
+              <thead><tr><th>Agent</th><th>Status</th><th>Channel</th><th>Dur.</th><th>Calls</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000">SR</div>Sarah Reynolds</div></td>
+                  <td><span class="status-pill online">AVAILABLE</span></td>
+                  <td>📞 Voice</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-cyan)">04:12</td>
+                  <td style="font-family:'Share Tech Mono'">34</td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#7b2fff,#0066ff);color:#fff">JT</div>James Turner</div></td>
+                  <td><span class="status-pill busy">ON CALL</span></td>
+                  <td>💬 WA</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-orange)">02:47</td>
+                  <td style="font-family:'Share Tech Mono'">28</td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#00aa55,#00ff88);color:#000">AW</div>Ashley Walker</div></td>
+                  <td><span class="status-pill online">AVAILABLE</span></td>
+                  <td>📧 Email</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-cyan)">—</td>
+                  <td style="font-family:'Share Tech Mono'">41</td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#ff6b00,#ffd500);color:#000">DH</div>David Harris</div></td>
+                  <td><span class="status-pill break">ON BREAK</span></td>
+                  <td>—</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-yellow)">00:08</td>
+                  <td style="font-family:'Share Tech Mono'">22</td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#ff2d55,#ff6b00);color:#fff">MK</div>Megan King</div></td>
+                  <td><span class="status-pill busy">ON CALL</span></td>
+                  <td>📞 Voice</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-orange)">07:33</td>
+                  <td style="font-family:'Share Tech Mono'">38</td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#00d4ff,#7b2fff);color:#fff">🤖</div>Bot NEXUS-1</div></td>
+                  <td><span class="status-pill ai">AI ACTIVE</span></td>
+                  <td>🌐 Omni</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-purple)">∞</td>
+                  <td style="font-family:'Share Tech Mono'">312</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📋 RECENT CALL LOG</div>
+            <button class="btn btn-outline" style="font-size:10px;padding:3px 8px">View All</button>
+          </div>
+          <div class="panel-body">
+            <div class="call-log-item"><div class="call-type-icon inbound">📥</div><div class="call-number">(312) 555-0142</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">Account balance inquiry</div><div class="call-duration">03:22</div><div class="call-time" style="margin-left:8px">3:47 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon bot">🤖</div><div class="call-number">(646) 555-0188</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">Bot — Self-service</div><div class="call-duration">01:14</div><div class="call-time" style="margin-left:8px">3:45 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon outbound">📤</div><div class="call-number">(773) 555-0231</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">Collections — Campaign A</div><div class="call-duration">04:51</div><div class="call-time" style="margin-left:8px">3:42 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon missed">❌</div><div class="call-number">(404) 555-0177</div><div style="flex:1;font-size:11px;color:var(--accent-red)">No answer</div><div class="call-duration">—</div><div class="call-time" style="margin-left:8px">3:40 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon inbound">📥</div><div class="call-number">(214) 555-0395</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">Technical support</div><div class="call-duration">08:17</div><div class="call-time" style="margin-left:8px">3:38 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon bot">🤖</div><div class="call-number">(617) 555-0246</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">Bot — Appointment scheduling</div><div class="call-duration">02:33</div><div class="call-time" style="margin-left:8px">3:35 PM</div></div>
+            <div class="call-log-item"><div class="call-type-icon outbound">📤</div><div class="call-number">(503) 555-0314</div><div style="flex:1;font-size:11px;color:var(--text-secondary)">CSAT survey</div><div class="call-duration">01:45</div><div class="call-time" style="margin-left:8px">3:30 PM</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== REAL TIME ======== -->
+    <div id="module-realtime" class="module-container">
+      <div class="grid-2-1">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📡 LIVE CALLS — REAL TIME</div>
+            <div class="live-badge" style="font-size:10px;padding:3px 8px"><div class="live-dot"></div> 14 ACTIVE</div>
+          </div>
+          <div class="panel-body">
+            <div class="live-call-card active">
+              <div class="lccard-top">
+                <div class="mini-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000;width:26px;height:26px;font-size:10px">SR</div>
+                <div class="lccard-name">Sarah Reynolds</div>
+                <div class="lccard-channel">VOICE INBOUND</div>
+                <div class="lccard-timer">04:12 ●</div>
+              </div>
+              <div class="lccard-number">📞 (312) 555-0142 — CUSTOMER: Michael Thompson</div>
+              <div class="waveform" id="wave1"></div>
+              <div class="lccard-sentiment"><span style="font-size:14px">😊</span><span style="font-size:11px;color:var(--accent-green)">Satisfied</span><span style="font-size:10px;color:var(--text-muted);margin-left:8px">Score: 0.84 · Topic: Billing inquiry</span></div>
+            </div>
+            <div class="live-call-card active">
+              <div class="lccard-top">
+                <div class="mini-avatar" style="background:linear-gradient(135deg,#ff2d55,#ff6b00);color:#fff;width:26px;height:26px;font-size:10px">MK</div>
+                <div class="lccard-name">Megan King</div>
+                <div class="lccard-channel">VOICE INBOUND</div>
+                <div class="lccard-timer">07:33 ●</div>
+              </div>
+              <div class="lccard-number">📞 (404) 555-0291 — CUSTOMER: Patricia Davis</div>
+              <div class="waveform" id="wave2"></div>
+              <div class="lccard-sentiment"><span style="font-size:14px">😠</span><span style="font-size:11px;color:var(--accent-red)">Frustrated</span><span style="font-size:10px;color:var(--text-muted);margin-left:8px">Score: -0.62 · ⚠️ SUPERVISOR ALERT</span></div>
+            </div>
+            <div class="live-call-card bot">
+              <div class="lccard-top">
+                <div class="mini-avatar" style="background:linear-gradient(135deg,#7b2fff,#0066ff);color:#fff;width:26px;height:26px;font-size:10px">🤖</div>
+                <div class="lccard-name">Bot NEXUS-1</div>
+                <div class="lccard-channel">AI SELF-SERVICE</div>
+                <div class="lccard-timer">01:24 ●</div>
+              </div>
+              <div class="lccard-number">📞 (213) 555-0178 — CUSTOMER: Robert Johnson</div>
+              <div class="waveform" id="wave3"></div>
+              <div class="lccard-sentiment"><span style="font-size:14px">🤖</span><span style="font-size:11px;color:var(--accent-purple)">Processing</span><span style="font-size:10px;color:var(--text-muted);margin-left:8px">Intent: check_balance · Confidence: 97.3%</span></div>
+            </div>
+            <div class="live-call-card hold">
+              <div class="lccard-top">
+                <div class="mini-avatar" style="background:linear-gradient(135deg,#aa8800,#ffd500);color:#000;width:26px;height:26px;font-size:10px">JT</div>
+                <div class="lccard-name">James Turner</div>
+                <div class="lccard-channel">ON HOLD</div>
+                <div class="lccard-timer" style="color:var(--accent-yellow)">00:45 ⏸</div>
+              </div>
+              <div class="lccard-number">📞 (718) 555-0366 — CUSTOMER: Diana Martinez</div>
+              <div style="height:24px;display:flex;align-items:center"><span style="font-size:11px;color:var(--accent-yellow)">⏸ On hold — querying CRM database</span></div>
+              <div class="lccard-sentiment"><span style="font-size:14px">😐</span><span style="font-size:11px;color:var(--accent-yellow)">Neutral</span><span style="font-size:10px;color:var(--text-muted);margin-left:8px">Score: 0.12 · Topic: Technical complaint</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">📊 QUEUES — REAL TIME</div></div>
+            <div class="panel-body">
+              <div class="queue-item">
+                <div class="queue-icon" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2)">📞</div>
+                <div class="queue-info"><div class="queue-name">General Support</div><div class="queue-meta">ASA: 00:22 · SLA: 96%</div></div>
+                <div class="queue-stats"><div class="queue-count" style="color:var(--accent-green)">3</div><div class="queue-wait">waiting</div></div>
+              </div>
+              <div class="queue-item">
+                <div class="queue-icon" style="background:rgba(255,107,0,0.1);border:1px solid rgba(255,107,0,0.2)">⭐</div>
+                <div class="queue-info"><div class="queue-name">VIP Premium</div><div class="queue-meta">ASA: 00:08 · SLA: 100%</div></div>
+                <div class="queue-stats"><div class="queue-count" style="color:var(--accent-orange)">1</div><div class="queue-wait">waiting</div></div>
+              </div>
+              <div class="queue-item">
+                <div class="queue-icon" style="background:rgba(0,102,255,0.1);border:1px solid rgba(0,102,255,0.2)">🔧</div>
+                <div class="queue-info"><div class="queue-name">Tech Support</div><div class="queue-meta">ASA: 01:45 · SLA: 82%</div></div>
+                <div class="queue-stats"><div class="queue-count" style="color:var(--accent-red)">7</div><div class="queue-wait">⚠️ high wait</div></div>
+              </div>
+              <div class="queue-item">
+                <div class="queue-icon" style="background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.2)">🤖</div>
+                <div class="queue-info"><div class="queue-name">AI Self-Service Bot</div><div class="queue-meta">No wait · AI 24/7</div></div>
+                <div class="queue-stats"><div class="queue-count" style="color:var(--accent-purple)">∞</div><div class="queue-wait">AI capacity</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">💡 GLOBAL SENTIMENT</div></div>
+            <div class="panel-body">
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😊 Satisfied</span><span style="color:var(--accent-green)">61%</span></div><div class="sentiment-bar"><div class="sentiment-fill positive" style="width:61%"></div></div></div>
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😐 Neutral</span><span style="color:var(--accent-blue)">24%</span></div><div class="sentiment-bar"><div class="sentiment-fill neutral" style="width:24%"></div></div></div>
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😠 Frustrated</span><span style="color:var(--accent-red)">15%</span></div><div class="sentiment-bar"><div class="sentiment-fill negative" style="width:15%"></div></div></div>
+              <div style="margin-top:10px;padding:8px;background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2);border-radius:6px">
+                <div style="font-size:10px;color:var(--accent-red);font-weight:700;letter-spacing:1px">⚠️ ACTIVE ALERT</div>
+                <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">Megan King — Frustrated customer · Call 07:33 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== VOZ ======== -->
+    <div id="module-voz" class="module-container">
+      <div class="grid-1-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📞 MANUAL DIALER</div></div>
+          <div class="panel-body">
+            <div class="dialer-display" id="dialer-display">_</div>
+            <div class="dialer-grid">
+              <div class="dial-btn" onclick="dialPress('1')">1<span></span></div>
+              <div class="dial-btn" onclick="dialPress('2')">2<span>ABC</span></div>
+              <div class="dial-btn" onclick="dialPress('3')">3<span>DEF</span></div>
+              <div class="dial-btn" onclick="dialPress('4')">4<span>GHI</span></div>
+              <div class="dial-btn" onclick="dialPress('5')">5<span>JKL</span></div>
+              <div class="dial-btn" onclick="dialPress('6')">6<span>MNO</span></div>
+              <div class="dial-btn" onclick="dialPress('7')">7<span>PQRS</span></div>
+              <div class="dial-btn" onclick="dialPress('8')">8<span>TUV</span></div>
+              <div class="dial-btn" onclick="dialPress('9')">9<span>WXYZ</span></div>
+              <div class="dial-btn" onclick="dialPress('*')">*</div>
+              <div class="dial-btn" onclick="dialPress('0')">0<span>+</span></div>
+              <div class="dial-btn" onclick="dialPress('#')">#</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn" style="background:linear-gradient(135deg,var(--accent-green),#00aa55);color:#000;font-size:18px;padding:12px;">📞</button>
+              <button class="btn" style="background:linear-gradient(135deg,var(--accent-red),#aa1122);color:#fff;font-size:18px;padding:12px;" onclick="dialClear()">✕</button>
+            </div>
+            <div style="margin-top:12px;padding:10px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px">ACTIVE TRUNK</div>
+              <div style="font-size:12px;color:var(--accent-cyan);font-family:'Share Tech Mono'">SIP-TRUNK-01 · AT&T SIP · 145 channels available</div>
+              <div style="font-size:10px;color:var(--accent-green);margin-top:3px">● Codec: G.711 · Latency: 18ms · MOS: 4.3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📊 VOICE STATS — CURRENT SHIFT</div></div>
+          <div class="panel-body">
+            <div class="grid-3" style="gap:10px;margin-bottom:16px">
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-family:'Share Tech Mono';font-size:24px;color:var(--accent-cyan)">234</div>
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px">INBOUND</div>
+              </div>
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-family:'Share Tech Mono';font-size:24px;color:var(--accent-blue)">389</div>
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px">OUTBOUND</div>
+              </div>
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-family:'Share Tech Mono';font-size:24px;color:var(--accent-red)">12</div>
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px">MISSED</div>
+              </div>
+            </div>
+            <div style="margin-bottom:14px">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px">CALL REASON DISTRIBUTION</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text-secondary);width:130px">Technical Support</span><div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:35%;background:linear-gradient(90deg,#004499,var(--accent-cyan));border-radius:4px"></div></div><span style="font-size:11px;font-family:'Share Tech Mono';color:var(--accent-cyan);width:30px">35%</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text-secondary);width:130px">Account Inquiry</span><div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:28%;background:linear-gradient(90deg,#005522,var(--accent-green));border-radius:4px"></div></div><span style="font-size:11px;font-family:'Share Tech Mono';color:var(--accent-green);width:30px">28%</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text-secondary);width:130px">Complaints</span><div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:18%;background:linear-gradient(90deg,#aa2200,var(--accent-red));border-radius:4px"></div></div><span style="font-size:11px;font-family:'Share Tech Mono';color:var(--accent-red);width:30px">18%</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text-secondary);width:130px">Sales</span><div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:12%;background:linear-gradient(90deg,#aa6600,var(--accent-orange));border-radius:4px"></div></div><span style="font-size:11px;font-family:'Share Tech Mono';color:var(--accent-orange);width:30px">12%</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--text-secondary);width:130px">Other</span><div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:7%;background:linear-gradient(90deg,#334466,var(--text-muted));border-radius:4px"></div></div><span style="font-size:11px;font-family:'Share Tech Mono';color:var(--text-muted);width:30px">7%</span></div>
+              </div>
+            </div>
+            <div class="ai-assist-box">
+              <div class="ai-suggestion"><strong>📡 AI Recommendation:</strong> Tech Support queue has 7 calls waiting. Suggest moving 2 agents from Account Inquiry. Peak predicted in 15 min based on historical patterns.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== WHATSAPP ======== -->
+    <div id="module-whatsapp" class="module-container">
+      <div style="display:flex;gap:16px;margin-bottom:16px">
+        <div class="kpi-card green" style="flex:1"><div class="kpi-top"><span class="kpi-icon">💬</span><span class="kpi-trend up">↑ 34%</span></div><div class="kpi-value green">312</div><div class="kpi-label">Active Conversations</div></div>
+        <div class="kpi-card purple" style="flex:1"><div class="kpi-top"><span class="kpi-icon">🤖</span></div><div class="kpi-value purple">287</div><div class="kpi-label">Resolved by AI Bot</div></div>
+        <div class="kpi-card cyan" style="flex:1"><div class="kpi-top"><span class="kpi-icon">⏱️</span></div><div class="kpi-value cyan">1:24</div><div class="kpi-label">Avg Response Time</div></div>
+        <div class="kpi-card orange" style="flex:1"><div class="kpi-top"><span class="kpi-icon">📊</span></div><div class="kpi-value orange">94%</div><div class="kpi-label">WhatsApp CSAT</div></div>
+      </div>
+
+      <div class="panel" style="height:500px;display:flex;flex-direction:column">
+        <div class="panel-header" style="flex-shrink:0">
+          <div class="panel-title">💬 CORPORATE WHATSAPP — NEXUS INFINITY</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--accent-green);box-shadow:0 0 6px var(--accent-green)"></div>
+            <span style="font-size:11px;color:var(--accent-green);font-family:'Share Tech Mono'">+1 (800) 639-8749 · CONNECTED</span>
+          </div>
+        </div>
+        <div style="display:flex;flex:1;overflow:hidden">
+          <div class="wa-sidebar">
+            <div style="padding:8px;border-bottom:1px solid var(--border)">
+              <input placeholder="🔍 Search..." style="width:100%;background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:6px;padding:5px 8px;font-size:11px;color:var(--text-primary);font-family:'Exo 2',sans-serif;outline:none">
+            </div>
+            <div class="wa-chat-item active">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000">MT</div>
+              <div class="wa-chat-info"><div class="wa-chat-name">Michael Thompson</div><div class="wa-chat-preview">When will my order arrive?</div></div>
+              <div class="wa-unread">2</div>
+            </div>
+            <div class="wa-chat-item">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#7b2fff,#ff2d55);color:#fff">PD</div>
+              <div class="wa-chat-info"><div class="wa-chat-name">Patricia Davis</div><div class="wa-chat-preview">🤖 Bot: Hi Patricia, how can...</div></div>
+            </div>
+            <div class="wa-chat-item">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#00aa55,#00ff88);color:#000">RJ</div>
+              <div class="wa-chat-info"><div class="wa-chat-name">Robert Johnson</div><div class="wa-chat-preview">Need invoice for last month</div></div>
+              <div class="wa-unread">1</div>
+            </div>
+            <div class="wa-chat-item">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#ff6b00,#ffd500);color:#000">DM</div>
+              <div class="wa-chat-info"><div class="wa-chat-name">Diana Martinez</div><div class="wa-chat-preview">Thank you for the help ✓✓</div></div>
+            </div>
+            <div class="wa-chat-item">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#ff2d55,#7b2fff);color:#fff">CW</div>
+              <div class="wa-chat-info"><div class="wa-chat-name">Christopher Wilson</div><div class="wa-chat-preview">Service is not working</div></div>
+              <div class="wa-unread">4</div>
+            </div>
+            <div style="padding:8px;margin:6px;background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.2);border-radius:6px">
+              <div style="font-size:9px;color:var(--accent-purple);letter-spacing:1px;font-weight:700;margin-bottom:4px">🤖 ACTIVE BOTS</div>
+              <div style="font-size:11px;color:var(--text-secondary)">287 conversations on AI autopilot</div>
+            </div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(0,212,255,0.02)">
+              <div class="wa-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000;width:32px;height:32px;font-size:12px">MT</div>
+              <div>
+                <div style="font-size:13px;font-weight:600">Michael Thompson</div>
+                <div style="font-size:10px;color:var(--accent-green)">● Online · (312) 555-0142</div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:6px">
+                <span style="font-size:9px;background:rgba(0,255,136,0.15);color:var(--accent-green);border:1px solid rgba(0,255,136,0.3);padding:2px 7px;border-radius:10px;font-weight:700">VIP CUSTOMER</span>
+                <span style="font-size:9px;background:rgba(123,47,255,0.15);color:var(--accent-purple);border:1px solid rgba(123,47,255,0.3);padding:2px 7px;border-radius:10px;font-weight:700">🤖 AI ASSISTED</span>
+              </div>
+            </div>
+
+            <div class="wa-messages" style="flex:1;overflow-y:auto">
+              <div style="text-align:center;font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono';margin:4px 0">TODAY 3:30 PM</div>
+              <div class="wa-msg bot">
+                <div class="wa-msg-sender">🤖 Bot NEXUS AI</div>
+                Hi Michael! Welcome to NEXUS INFINITY. I'm your virtual assistant. How can I help you today?<br><br>1️⃣ Order status<br>2️⃣ Technical support<br>3️⃣ Billing & invoices<br>4️⃣ Speak with an agent
+                <div class="wa-msg-time">3:30 PM ✓✓</div>
+              </div>
+              <div class="wa-msg user">
+                1 - I want to know where my order is
+                <div class="wa-msg-time">3:31 PM ✓✓</div>
+              </div>
+              <div class="wa-msg bot">
+                <div class="wa-msg-sender">🤖 Bot NEXUS AI</div>
+                Got it, Michael. I found your order <strong>#NX-789234</strong>:<br><br>📦 Status: <strong>In Transit</strong><br>🚚 Carrier: FedEx Express<br>📍 Location: Chicago, IL — Distribution Hub<br>📅 Estimated delivery: <strong>Tomorrow 9AM–1PM</strong><br><br>Is there anything else I can help you with?
+                <div class="wa-msg-time">3:31 PM ✓✓</div>
+              </div>
+              <div class="wa-msg user">
+                Great! Also I need to change the delivery address
+                <div class="wa-msg-time">3:47 PM ✓✓</div>
+              </div>
+              <div class="wa-msg bot">
+                <div class="wa-msg-sender">🤖 Bot NEXUS AI</div>
+                I understand you need to change the delivery address. I'll need to transfer you to a specialized agent for that. Is that okay?
+                <div class="wa-msg-time">3:47 PM ✓✓</div>
+              </div>
+              <div class="wa-msg user">Yes please<div class="wa-msg-time">3:48 PM ✓</div></div>
+              <div class="wa-msg agent">
+                <div class="wa-msg-sender">👤 Sarah Reynolds — Agent</div>
+                Hi Michael! I'm Sarah. I can see you need to update the delivery address for order #NX-789234. I'd be happy to help. What is the new address?
+                <div class="wa-msg-time">3:48 PM ✓✓</div>
+              </div>
+            </div>
+
+            <div class="ai-assist-box" style="margin:8px 14px;margin-bottom:0">
+              <div class="ai-suggestion">💡 <strong>AI Suggestion:</strong> Customer is satisfied (score: 0.84). Offering promo code NEXUS10 for 10% off next purchase may increase retention probability by 34%.</div>
+            </div>
+
+            <div class="wa-input-area">
+              <input class="wa-input" placeholder="Write a message to Michael...">
+              <button style="background:transparent;border:none;font-size:18px;cursor:pointer">😊</button>
+              <button style="background:transparent;border:none;font-size:18px;cursor:pointer">📎</button>
+              <button class="wa-send-btn">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== EMAIL ======== -->
+    <div id="module-email" class="module-container">
+      <div style="display:flex;gap:16px;margin-bottom:16px">
+        <div class="kpi-card yellow" style="flex:1"><div class="kpi-top"><span class="kpi-icon">📧</span></div><div class="kpi-value yellow">156</div><div class="kpi-label">Emails in Queue</div></div>
+        <div class="kpi-card purple" style="flex:1"><div class="kpi-top"><span class="kpi-icon">🤖</span></div><div class="kpi-value purple">68%</div><div class="kpi-label">AI Auto-Classified</div></div>
+        <div class="kpi-card green" style="flex:1"><div class="kpi-top"><span class="kpi-icon">⚡</span></div><div class="kpi-value green">18m</div><div class="kpi-label">Avg Response Time</div></div>
+        <div class="kpi-card cyan" style="flex:1"><div class="kpi-top"><span class="kpi-icon">✅</span></div><div class="kpi-value cyan">89%</div><div class="kpi-label">First Email Resolution</div></div>
+      </div>
+
+      <div class="panel" style="height:520px;display:flex;flex-direction:column">
+        <div class="panel-header" style="flex-shrink:0">
+          <div class="panel-title">📧 CORPORATE EMAIL — support@nexusinfinity.com</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" style="font-size:11px;padding:4px 10px">📥 Inbox (156)</button>
+            <button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">✉️ Compose</button>
+          </div>
+        </div>
+        <div style="display:flex;flex:1;overflow:hidden">
+          <div style="width:340px;border-right:1px solid var(--border);overflow-y:auto;flex-shrink:0">
+            <div class="email-item unread selected">
+              <div class="email-avatar" style="background:linear-gradient(135deg,#ff2d55,#7b2fff);color:#fff">GS</div>
+              <div class="email-info">
+                <div class="email-sender">GlobalSoft Inc.</div>
+                <div class="email-subject">URGENT: Platform down for 3 hours</div>
+                <div class="email-preview">Dear team, we have been unable to access our billing system for the last 3 hours...</div>
+              </div>
+              <div class="email-meta"><div class="email-time">3:42 PM</div><div class="email-tags"><span class="email-tag urgent">URGENT</span><span class="email-tag ai">AI</span></div></div>
+            </div>
+            <div class="email-item unread">
+              <div class="email-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000">JB</div>
+              <div class="email-info">
+                <div class="email-sender">Jason Baker</div>
+                <div class="email-subject">Quote request — 50 enterprise licenses</div>
+                <div class="email-preview">Good morning, we are a 200-employee company evaluating your platform...</div>
+              </div>
+              <div class="email-meta"><div class="email-time">2:55 PM</div><div class="email-tags"><span class="email-tag sales">SALES</span></div></div>
+            </div>
+            <div class="email-item">
+              <div class="email-avatar" style="background:linear-gradient(135deg,#00aa55,#00ff88);color:#000">KL</div>
+              <div class="email-info">
+                <div class="email-sender">Karen Lewis</div>
+                <div class="email-subject">Re: Invoice NX-2024-0892 pending</div>
+                <div class="email-preview">Attached is the payment confirmation made today at 2:00 PM EST...</div>
+              </div>
+              <div class="email-meta"><div class="email-time">2:30 PM</div><div class="email-tags"><span class="email-tag billing">BILLING</span></div></div>
+            </div>
+            <div class="email-item unread">
+              <div class="email-avatar" style="background:linear-gradient(135deg,#ff6b00,#ffd500);color:#000">TC</div>
+              <div class="email-info">
+                <div class="email-sender">TechCorp USA</div>
+                <div class="email-subject">Annual contract renewal — premium services</div>
+                <div class="email-preview">Dear NEXUS team, we are pleased to confirm the renewal of our enterprise...</div>
+              </div>
+              <div class="email-meta"><div class="email-time">1:20 PM</div><div class="email-tags"><span class="email-tag sales">SALES</span><span class="email-tag ai">AI</span></div></div>
+            </div>
+            <div class="email-item">
+              <div class="email-avatar" style="background:linear-gradient(135deg,#334466,#7a9cc0);color:#fff">BN</div>
+              <div class="email-info">
+                <div class="email-sender">Brian Nelson</div>
+                <div class="email-subject">REST API integration questions</div>
+                <div class="email-preview">Hi, I'm integrating the NEXUS API into our app and have a few questions...</div>
+              </div>
+              <div class="email-meta"><div class="email-time">12:10 PM</div><div class="email-tags"><span class="email-tag support">SUPPORT</span></div></div>
+            </div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+            <div style="padding:16px;border-bottom:1px solid var(--border)">
+              <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:8px">URGENT: Platform down for 3 hours</div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:12px;color:var(--text-secondary)">
+                  <span>From: </span><span style="color:var(--accent-cyan)">it@globalsoft.com</span>
+                  <span style="margin-left:16px">To: </span><span style="color:var(--accent-cyan)">support@nexusinfinity.com</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);font-family:'Share Tech Mono'">Today 3:42 PM</div>
+              </div>
+            </div>
+
+            <div class="ai-assist-box" style="margin:12px 16px;margin-bottom:0">
+              <div class="ai-suggestion">
+                🤖 <strong>AI Analysis:</strong> Email classified as <span style="color:var(--accent-red)">URGENT — CRITICAL INCIDENT</span> · Enterprise VIP customer (contract $45,000/yr) · Recommended action: <strong>Call immediately</strong> at (212) 555-0199 · Route to NOC team · Max response SLA: <strong>15 minutes</strong>
+              </div>
+            </div>
+
+            <div style="flex:1;overflow-y:auto;padding:16px;font-size:13px;color:var(--text-secondary);line-height:1.7">
+              <p>Dear NEXUS INFINITY Support Team,</p><br>
+              <p>We have been experiencing a <strong style="color:var(--accent-red)">3-hour outage</strong> with our billing integration. The error displayed is: <span style="font-family:'Share Tech Mono';color:var(--accent-orange)">CONNECTION_TIMEOUT — Gateway 503</span></p><br>
+              <p>This is causing significant financial losses as we cannot process invoices. We need an <strong style="color:var(--accent-red)">IMMEDIATE</strong> resolution.</p><br>
+              <p>Incident details:<br>• Company: GlobalSoft Inc.<br>• Contract: NX-ENT-2024-0045<br>• Affected module: Billing API v3<br>• Issue started: 12:40 PM EST<br>• Environment: Production (AWS us-east-1)</p><br>
+              <p>We look forward to your prompt response.</p><br>
+              <p>Regards,<br>Eric Rodriguez<br>IT Manager — GlobalSoft Inc.<br>(212) 555-0199</p>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding:12px 16px">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">💡 AI SUGGESTED REPLY</div>
+              <textarea style="width:100%;background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:6px;padding:10px;font-size:12px;color:var(--text-primary);font-family:'Exo 2',sans-serif;outline:none;resize:none;height:80px">Dear Mr. Rodriguez, we have received your report and escalated it as CRITICAL to our NOC team. Ticket #INC-20240716-0834 has been created. Our engineers are investigating immediately...</textarea>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn btn-cyan" style="font-size:12px">Send Reply</button>
+                <button class="btn btn-outline" style="font-size:12px">📞 Call Now</button>
+                <button class="btn btn-outline" style="font-size:12px">🎫 Create Ticket</button>
+                <button class="btn btn-outline" style="font-size:12px">🔀 Escalate NOC</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== BOT ======== -->
+    <div id="module-bot" class="module-container">
+      <div class="grid-4">
+        <div class="kpi-card purple"><div class="kpi-top"><span class="kpi-icon">🧠</span></div><div class="kpi-value purple">97.3%</div><div class="kpi-label">NLU Accuracy</div></div>
+        <div class="kpi-card green"><div class="kpi-top"><span class="kpi-icon">✅</span></div><div class="kpi-value green">68%</div><div class="kpi-label">AI Resolution Rate</div></div>
+        <div class="kpi-card cyan"><div class="kpi-top"><span class="kpi-icon">⚡</span></div><div class="kpi-value cyan">0.8s</div><div class="kpi-label">Avg Response Time</div></div>
+        <div class="kpi-card orange"><div class="kpi-top"><span class="kpi-icon">🔄</span></div><div class="kpi-value orange">32%</div><div class="kpi-label">Human Escalation</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🧠 TOP DETECTED INTENTS</div></div>
+          <div class="panel-body">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">💰</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">check_balance</div><div style="font-size:10px;color:var(--text-muted)">28% of total · Confidence 98.1%</div></div>
+                <div style="font-family:'Share Tech Mono';font-size:14px;color:var(--accent-green)">847</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">🔧</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">technical_support</div><div style="font-size:10px;color:var(--text-muted)">22% of total · Confidence 95.4%</div></div>
+                <div style="font-family:'Share Tech Mono';font-size:14px;color:var(--accent-cyan)">663</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">📦</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">order_status</div><div style="font-size:10px;color:var(--text-muted)">19% of total · Confidence 97.8%</div></div>
+                <div style="font-family:'Share Tech Mono';font-size:14px;color:var(--accent-blue)">573</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">📅</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">schedule_appointment</div><div style="font-size:10px;color:var(--text-muted)">14% of total · Confidence 96.2%</div></div>
+                <div style="font-family:'Share Tech Mono';font-size:14px;color:var(--accent-purple)">422</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid rgba(255,45,85,0.2)">
+                <span style="font-size:16px">👤</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">speak_to_agent</div><div style="font-size:10px;color:var(--text-muted)">17% of total — escalation trigger</div></div>
+                <div style="font-family:'Share Tech Mono';font-size:14px;color:var(--accent-red)">513</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🔀 SMART IVR FLOW</div></div>
+          <div class="panel-body">
+            <div class="ivr-flow">
+              <div class="ivr-node">
+                <div class="ivr-node-icon" style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2)">📞</div>
+                <div class="ivr-node-text"><div class="ivr-node-title">Incoming Call</div><div class="ivr-node-sub">Auto language detection · ASR activated</div></div>
+                <div class="ivr-node-stat" style="color:var(--accent-cyan)">1,847</div>
+              </div>
+              <div class="ivr-connector"></div>
+              <div class="ivr-node">
+                <div class="ivr-node-icon" style="background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.2)">🧠</div>
+                <div class="ivr-node-text"><div class="ivr-node-title">NLU Engine — AI Classification</div><div class="ivr-node-sub">Intent detection & entity extraction</div></div>
+                <div class="ivr-node-stat" style="color:var(--accent-purple)">97.3%</div>
+              </div>
+              <div class="ivr-connector"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="ivr-node">
+                  <div class="ivr-node-icon" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2)">🤖</div>
+                  <div class="ivr-node-text"><div class="ivr-node-title">AI Self-Service</div><div class="ivr-node-sub">68% resolved by AI</div></div>
+                  <div class="ivr-node-stat" style="color:var(--accent-green)">1,255</div>
+                </div>
+                <div class="ivr-node">
+                  <div class="ivr-node-icon" style="background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.2)">👤</div>
+                  <div class="ivr-node-text"><div class="ivr-node-title">Human Agent</div><div class="ivr-node-sub">32% escalation</div></div>
+                  <div class="ivr-node-stat" style="color:var(--accent-red)">592</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== AGENTS ======== -->
+    <div id="module-agentes" class="module-container">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-agentes')">AGENTS</div>
+        <div class="tab" onclick="switchTab(this,'tab-wfm')">WFM SCHEDULE</div>
+      </div>
+
+      <div id="tab-agentes" class="module-container active">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">👨‍💼 AGENT MANAGEMENT — CURRENT SHIFT</div><button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">+ New Agent</button></div>
+          <div class="panel-body" style="padding:0">
+            <table class="agent-table">
+              <thead><tr><th>Agent</th><th>Status</th><th>Calls</th><th>AHT</th><th>CSAT</th><th>ACW</th><th>QA Score</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#0066ff,#00d4ff);color:#000">SR</div><div><div>Sarah Reynolds</div><div style="font-size:10px;color:var(--text-muted)">Tier 2 Support</div></div></div></td>
+                  <td><span class="status-pill online">AVAILABLE</span></td>
+                  <td style="font-family:'Share Tech Mono'">34</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-green)">2:22</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-green)">4.8 ⭐</td>
+                  <td style="font-family:'Share Tech Mono'">0:48</td>
+                  <td><span style="font-family:'Share Tech Mono';color:var(--accent-green);font-weight:700">96%</span></td>
+                  <td><button class="btn btn-outline" style="font-size:10px;padding:2px 8px">👁 Monitor</button></td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#7b2fff,#0066ff);color:#fff">JT</div><div><div>James Turner</div><div style="font-size:10px;color:var(--text-muted)">Sales</div></div></div></td>
+                  <td><span class="status-pill busy">ON CALL</span></td>
+                  <td style="font-family:'Share Tech Mono'">28</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-orange)">3:45</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-cyan)">4.5 ⭐</td>
+                  <td style="font-family:'Share Tech Mono'">1:05</td>
+                  <td><span style="font-family:'Share Tech Mono';color:var(--accent-cyan);font-weight:700">88%</span></td>
+                  <td><button class="btn btn-outline" style="font-size:10px;padding:2px 8px">👂 Listen</button></td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#00aa55,#00ff88);color:#000">AW</div><div><div>Ashley Walker</div><div style="font-size:10px;color:var(--text-muted)">Email / Backoffice</div></div></div></td>
+                  <td><span class="status-pill online">AVAILABLE</span></td>
+                  <td style="font-family:'Share Tech Mono'">41</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-green)">1:55</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-green)">4.9 ⭐</td>
+                  <td style="font-family:'Share Tech Mono'">1:40</td>
+                  <td><span style="font-family:'Share Tech Mono';color:var(--accent-green);font-weight:700">98%</span></td>
+                  <td><button class="btn btn-outline" style="font-size:10px;padding:2px 8px">👁 Monitor</button></td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#ff6b00,#ffd500);color:#000">DH</div><div><div>David Harris</div><div style="font-size:10px;color:var(--text-muted)">Tier 1 Support</div></div></div></td>
+                  <td><span class="status-pill break">ON BREAK</span></td>
+                  <td style="font-family:'Share Tech Mono'">22</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-yellow)">4:12</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-yellow)">3.9 ⭐</td>
+                  <td style="font-family:'Share Tech Mono'">1:20</td>
+                  <td><span style="font-family:'Share Tech Mono';color:var(--accent-yellow);font-weight:700">74%</span></td>
+                  <td><button class="btn btn-outline" style="font-size:10px;padding:2px 8px">💬 Coach</button></td>
+                </tr>
+                <tr>
+                  <td><div class="agent-row-name"><div class="mini-avatar" style="background:linear-gradient(135deg,#ff2d55,#ff6b00);color:#fff">MK</div><div><div>Megan King</div><div style="font-size:10px;color:var(--text-muted)">Collections</div></div></div></td>
+                  <td><span class="status-pill busy">ON CALL</span></td>
+                  <td style="font-family:'Share Tech Mono'">38</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-orange)">3:20</td>
+                  <td style="font-family:'Share Tech Mono';color:var(--accent-orange)">4.2 ⭐</td>
+                  <td style="font-family:'Share Tech Mono'">0:55</td>
+                  <td><span style="font-family:'Share Tech Mono';color:var(--accent-cyan);font-weight:700">85%</span></td>
+                  <td><button class="btn btn-outline" style="font-size:10px;padding:2px 8px">👂 Listen</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-wfm" class="module-container" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📅 WFM SCHEDULE — CURRENT WEEK</div><button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">🔄 Auto-Generate</button></div>
+          <div class="panel-body">
+            <div class="schedule-grid" style="margin-bottom:4px">
+              <div class="schedule-header"></div>
+              <div class="schedule-header">MON</div><div class="schedule-header">TUE</div><div class="schedule-header">WED</div><div class="schedule-header">THU</div><div class="schedule-header">FRI</div><div class="schedule-header">SAT</div><div class="schedule-header">SUN</div><div class="schedule-header">HRS</div>
+            </div>
+            <div class="schedule-grid">
+              <div class="schedule-agent-name">S. Reynolds</div>
+              <div class="schedule-slot online">AM</div><div class="schedule-slot online">AM</div><div class="schedule-slot online">AM</div><div class="schedule-slot break">BRK</div><div class="schedule-slot online">AM</div><div class="schedule-slot off">—</div><div class="schedule-slot off">—</div><div style="font-size:10px;font-family:'Share Tech Mono';color:var(--accent-cyan);display:flex;align-items:center">40h</div>
+              <div class="schedule-agent-name">J. Turner</div>
+              <div class="schedule-slot lunch">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot off">—</div><div class="schedule-slot off">—</div><div style="font-size:10px;font-family:'Share Tech Mono';color:var(--accent-cyan);display:flex;align-items:center">40h</div>
+              <div class="schedule-agent-name">A. Walker</div>
+              <div class="schedule-slot online">AM</div><div class="schedule-slot online">AM</div><div class="schedule-slot off">VAC</div><div class="schedule-slot off">VAC</div><div class="schedule-slot online">AM</div><div class="schedule-slot off">—</div><div class="schedule-slot off">—</div><div style="font-size:10px;font-family:'Share Tech Mono';color:var(--accent-yellow);display:flex;align-items:center">24h</div>
+              <div class="schedule-agent-name">D. Harris</div>
+              <div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot online">PM</div><div class="schedule-slot training">TRN</div><div class="schedule-slot off">—</div><div class="schedule-slot off">—</div><div style="font-size:10px;font-family:'Share Tech Mono';color:var(--accent-cyan);display:flex;align-items:center">40h</div>
+              <div class="schedule-agent-name">M. King</div>
+              <div class="schedule-slot online">NOC</div><div class="schedule-slot online">NOC</div><div class="schedule-slot online">NOC</div><div class="schedule-slot online">NOC</div><div class="schedule-slot online">NOC</div><div class="schedule-slot off">—</div><div class="schedule-slot off">—</div><div style="font-size:10px;font-family:'Share Tech Mono';color:var(--accent-cyan);display:flex;align-items:center">40h</div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px"><div class="schedule-slot online" style="width:40px;height:18px;font-size:8px">AM</div> Morning 7AM–3PM</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px"><div class="schedule-slot lunch" style="width:40px;height:18px;font-size:8px">PM</div> Afternoon 3PM–11PM</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px"><div class="schedule-slot break" style="width:40px;height:18px;font-size:8px">NOC</div> Night 11PM–7AM</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px"><div class="schedule-slot training" style="width:40px;height:18px;font-size:8px">TRN</div> Training</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px"><div class="schedule-slot off" style="width:40px;height:18px;font-size:8px">—</div> Day off / PTO</div>
+            </div>
+            <div class="ai-assist-box" style="margin-top:14px">
+              <div class="ai-suggestion">📊 <strong>WFM AI Forecast:</strong> Thursday shows a projected +34% call spike (4PM–6PM EST). Recommend adding 4 agents to the afternoon shift. One-click auto-adjustment available.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== CAMPAIGNS ======== -->
+    <div id="module-campanas" class="module-container">
+      <div class="grid-4">
+        <div class="kpi-card cyan"><div class="kpi-top"><span class="kpi-icon">📲</span></div><div class="kpi-value cyan">5</div><div class="kpi-label">Active Campaigns</div></div>
+        <div class="kpi-card green"><div class="kpi-top"><span class="kpi-icon">✅</span></div><div class="kpi-value green">42.3%</div><div class="kpi-label">Contact Rate</div></div>
+        <div class="kpi-card orange"><div class="kpi-top"><span class="kpi-icon">🎯</span></div><div class="kpi-value orange">12.7%</div><div class="kpi-label">Conversion Rate</div></div>
+        <div class="kpi-card purple"><div class="kpi-top"><span class="kpi-icon">🤖</span></div><div class="kpi-value purple">34%</div><div class="kpi-label">AMD Detection Rate</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">📲 ACTIVE OUTBOUND CAMPAIGNS</div><button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">+ New Campaign</button></div>
+        <div class="panel-body">
+          <div class="campaign-row">
+            <div style="width:30px;height:30px;border-radius:6px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2);display:flex;align-items:center;justify-content:center;font-size:14px">💰</div>
+            <div class="campaign-name">Preventive Collections — Q3<span style="display:block;font-size:10px;color:var(--text-muted);font-weight:400">Predictive Dialer · 12 agents</span></div>
+            <div class="campaign-progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:3px"><span>3,420 / 8,000 records</span><span style="color:var(--accent-green)">42.7%</span></div>
+              <div class="campaign-progress"><div class="campaign-progress-fill" style="width:42.7%;background:linear-gradient(90deg,#00aa55,var(--accent-green))"></div></div>
+            </div>
+            <div class="campaign-stats">
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-green)">38.2%</div><div class="campaign-stat-lbl">CONTACT</div></div>
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-cyan)">14.5%</div><div class="campaign-stat-lbl">CONVERSION</div></div>
+            </div>
+            <span class="status-pill online">ACTIVE</span>
+          </div>
+
+          <div class="campaign-row">
+            <div style="width:30px;height:30px;border-radius:6px;background:rgba(0,102,255,0.1);border:1px solid rgba(0,102,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px">🛒</div>
+            <div class="campaign-name">Cross-Sell Q3 — Premium Upgrade<span style="display:block;font-size:10px;color:var(--text-muted);font-weight:400">Progressive Dialer · 8 agents</span></div>
+            <div class="campaign-progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:3px"><span>1,890 / 5,000 records</span><span style="color:var(--accent-blue)">37.8%</span></div>
+              <div class="campaign-progress"><div class="campaign-progress-fill" style="width:37.8%;background:linear-gradient(90deg,#004499,var(--accent-blue))"></div></div>
+            </div>
+            <div class="campaign-stats">
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-green)">44.1%</div><div class="campaign-stat-lbl">CONTACT</div></div>
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-cyan)">11.2%</div><div class="campaign-stat-lbl">CONVERSION</div></div>
+            </div>
+            <span class="status-pill online">ACTIVE</span>
+          </div>
+
+          <div class="campaign-row">
+            <div style="width:30px;height:30px;border-radius:6px;background:rgba(255,213,0,0.1);border:1px solid rgba(255,213,0,0.2);display:flex;align-items:center;justify-content:center;font-size:14px">😊</div>
+            <div class="campaign-name">Post-Service CSAT Survey<span style="display:block;font-size:10px;color:var(--text-muted);font-weight:400">AI Bot · Automated 24/7</span></div>
+            <div class="campaign-progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:3px"><span>5,234 / 10,000 records</span><span style="color:var(--accent-yellow)">52.3%</span></div>
+              <div class="campaign-progress"><div class="campaign-progress-fill" style="width:52.3%;background:linear-gradient(90deg,#aa8800,var(--accent-yellow))"></div></div>
+            </div>
+            <div class="campaign-stats">
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-green)">61.7%</div><div class="campaign-stat-lbl">RESPONSE</div></div>
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-cyan)">4.7/5</div><div class="campaign-stat-lbl">AVG NPS</div></div>
+            </div>
+            <span class="status-pill ai">AI BOT</span>
+          </div>
+
+          <div class="campaign-row">
+            <div style="width:30px;height:30px;border-radius:6px;background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px">🔄</div>
+            <div class="campaign-name">Winback — Churned Customers 90d<span style="display:block;font-size:10px;color:var(--text-muted);font-weight:400">Preview Dialer · 5 agents</span></div>
+            <div class="campaign-progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:3px"><span>780 / 2,500 records</span><span style="color:var(--accent-purple)">31.2%</span></div>
+              <div class="campaign-progress"><div class="campaign-progress-fill" style="width:31.2%;background:linear-gradient(90deg,#5510cc,var(--accent-purple))"></div></div>
+            </div>
+            <div class="campaign-stats">
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-green)">28.4%</div><div class="campaign-stat-lbl">CONTACT</div></div>
+              <div class="campaign-stat"><div class="campaign-stat-val" style="color:var(--accent-cyan)">9.1%</div><div class="campaign-stat-lbl">WINBACK</div></div>
+            </div>
+            <span class="status-pill online">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== QA ======== -->
+    <div id="module-qa" class="module-container">
+      <div class="grid-4">
+        <div class="kpi-card green"><div class="kpi-top"><span class="kpi-icon">🎯</span></div><div class="kpi-value green">100%</div><div class="kpi-label">Calls Analyzed by AI</div></div>
+        <div class="kpi-card cyan"><div class="kpi-top"><span class="kpi-icon">⭐</span></div><div class="kpi-value cyan">88.4</div><div class="kpi-label">Avg QA Score</div></div>
+        <div class="kpi-card orange"><div class="kpi-top"><span class="kpi-icon">⚠️</span></div><div class="kpi-value orange">7</div><div class="kpi-label">Compliance Alerts</div></div>
+        <div class="kpi-card purple"><div class="kpi-top"><span class="kpi-icon">📈</span></div><div class="kpi-value purple">+12%</div><div class="kpi-label">Improvement vs Last Month</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">✅ QA EVALUATIONS — AI AUTOMATED</div></div>
+          <div class="panel-body">
+            <div class="qa-card">
+              <div class="qa-header">
+                <div><div class="qa-agent-name">Ashley Walker</div><div style="font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono'">CALL #NX-20240716-0234 · 8:22 AM</div></div>
+                <div class="qa-score excellent">98%</div>
+              </div>
+              <div class="qa-criteria">
+                <div class="qa-criterion"><span class="qa-crit-label">Corporate greeting</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:100%;background:var(--accent-green)"></div></div><span class="qa-crit-score" style="color:var(--accent-green)">10/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Customer verification</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:100%;background:var(--accent-green)"></div></div><span class="qa-crit-score" style="color:var(--accent-green)">10/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Effective resolution</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:90%;background:var(--accent-green)"></div></div><span class="qa-crit-score" style="color:var(--accent-green)">9/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Empathy & tone</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:100%;background:var(--accent-green)"></div></div><span class="qa-crit-score" style="color:var(--accent-green)">10/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Closing & satisfaction</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:90%;background:var(--accent-green)"></div></div><span class="qa-crit-score" style="color:var(--accent-green)">9/10</span></div>
+              </div>
+            </div>
+
+            <div class="qa-card">
+              <div class="qa-header">
+                <div><div class="qa-agent-name">David Harris</div><div style="font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono'">CALL #NX-20240716-0198 · 2:05 PM</div></div>
+                <div class="qa-score average">74%</div>
+              </div>
+              <div class="qa-criteria">
+                <div class="qa-criterion"><span class="qa-crit-label">Corporate greeting</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:60%;background:var(--accent-yellow)"></div></div><span class="qa-crit-score" style="color:var(--accent-yellow)">6/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Customer verification</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:80%;background:var(--accent-yellow)"></div></div><span class="qa-crit-score" style="color:var(--accent-yellow)">8/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Effective resolution</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:70%;background:var(--accent-yellow)"></div></div><span class="qa-crit-score" style="color:var(--accent-yellow)">7/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Empathy & tone</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:80%;background:var(--accent-yellow)"></div></div><span class="qa-crit-score" style="color:var(--accent-yellow)">8/10</span></div>
+                <div class="qa-criterion"><span class="qa-crit-label">Closing & satisfaction</span><div class="qa-crit-bar"><div class="qa-crit-fill" style="width:50%;background:var(--accent-red)"></div></div><span class="qa-crit-score" style="color:var(--accent-red)">5/10</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📊 SPEECH ANALYTICS — TRENDS</div></div>
+          <div class="panel-body">
+            <div style="margin-bottom:14px">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px">TOP KEYWORDS DETECTED</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <span style="background:rgba(0,255,136,0.15);color:var(--accent-green);border:1px solid rgba(0,255,136,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">invoice (847)</span>
+                <span style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">service (634)</span>
+                <span style="background:rgba(255,45,85,0.15);color:var(--accent-red);border:1px solid rgba(255,45,85,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">issue (412)</span>
+                <span style="background:rgba(255,213,0,0.15);color:var(--accent-yellow);border:1px solid rgba(255,213,0,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">payment (387)</span>
+                <span style="background:rgba(123,47,255,0.15);color:var(--accent-purple);border:1px solid rgba(123,47,255,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">cancel (203)</span>
+                <span style="background:rgba(0,102,255,0.15);color:var(--accent-blue);border:1px solid rgba(0,102,255,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">refund (198)</span>
+                <span style="background:rgba(255,107,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,107,0,0.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">urgent (156)</span>
+              </div>
+            </div>
+            <div style="margin-bottom:14px">
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:2px;margin-bottom:8px">WEEKLY SENTIMENT ANALYSIS</div>
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😊 Positive</span><span style="color:var(--accent-green)">61%</span></div><div class="sentiment-bar"><div class="sentiment-fill positive" style="width:61%"></div></div></div>
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😐 Neutral</span><span style="color:var(--accent-blue)">24%</span></div><div class="sentiment-bar"><div class="sentiment-fill neutral" style="width:24%"></div></div></div>
+              <div class="sentiment-bar-wrap"><div class="sentiment-label"><span>😠 Negative</span><span style="color:var(--accent-red)">15%</span></div><div class="sentiment-bar"><div class="sentiment-fill negative" style="width:15%"></div></div></div>
+            </div>
+            <div style="padding:10px;background:rgba(123,47,255,0.08);border:1px solid rgba(123,47,255,0.2);border-radius:6px">
+              <div style="font-size:10px;color:var(--accent-purple);font-weight:700;letter-spacing:1px;margin-bottom:5px">🤖 AI INSIGHT — SPEECH ANALYTICS</div>
+              <div style="font-size:11px;color:var(--text-secondary);line-height:1.5">Detected a <strong style="color:var(--accent-red)">+23%</strong> spike in "cancel" mentions over the last 3 days. Strong correlation with Tuesday's service outage in the Northeast. Recommend launching proactive retention campaign for affected customers.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== REPORTS ======== -->
+    <div id="module-reportes" class="module-container">
+      <div class="grid-4">
+        <div class="kpi-card cyan"><div class="kpi-top"><span class="kpi-icon">📈</span></div><div class="kpi-value cyan">247</div><div class="kpi-label">Available Reports</div></div>
+        <div class="kpi-card green"><div class="kpi-top"><span class="kpi-icon">🔄</span></div><div class="kpi-value green">18</div><div class="kpi-label">Scheduled Reports</div></div>
+        <div class="kpi-card purple"><div class="kpi-top"><span class="kpi-icon">📊</span></div><div class="kpi-value purple">5</div><div class="kpi-label">Active Dashboards</div></div>
+        <div class="kpi-card orange"><div class="kpi-top"><span class="kpi-icon">🎯</span></div><div class="kpi-value orange">Real-time</div><div class="kpi-label">BI Refresh Rate</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📊 EXECUTIVE KPIs — JULY 2024</div></div>
+          <div class="panel-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px">TOTAL INTERACTIONS</div>
+                <div style="font-family:'Share Tech Mono';font-size:28px;color:var(--accent-cyan)">38,420</div>
+                <div style="font-size:10px;color:var(--accent-green)">↑ 12% vs June</div>
+              </div>
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px">MONTHLY SLA</div>
+                <div style="font-family:'Share Tech Mono';font-size:28px;color:var(--accent-green)">94.7%</div>
+                <div style="font-size:10px;color:var(--accent-green)">Target: 92% ✓</div>
+              </div>
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px">COST PER CONTACT</div>
+                <div style="font-family:'Share Tech Mono';font-size:28px;color:var(--accent-orange)">$1.24</div>
+                <div style="font-size:10px;color:var(--accent-green)">↓ 22% with AI</div>
+              </div>
+              <div style="background:var(--bg-card2);border:1px solid var(--border-bright);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px">AI PLATFORM ROI</div>
+                <div style="font-family:'Share Tech Mono';font-size:28px;color:var(--accent-green)">347%</div>
+                <div style="font-size:10px;color:var(--accent-green)">↑ Annualized</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-outline" style="font-size:11px">📥 Export Excel</button>
+              <button class="btn btn-outline" style="font-size:11px">📄 Export PDF</button>
+              <button class="btn btn-outline" style="font-size:11px">📊 Open PowerBI</button>
+              <button class="btn btn-cyan" style="font-size:11px">🔄 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🗓️ SCHEDULED REPORTS</div><button class="btn btn-cyan" style="font-size:11px;padding:4px 10px">+ Schedule</button></div>
+          <div class="panel-body">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">📊</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">Daily Operations Report</div><div style="font-size:10px;color:var(--text-muted)">Mon–Fri · 8:00 AM EST · Email: management@nexusinfinity.com</div></div>
+                <span class="status-pill online">ACTIVE</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">📈</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">Weekly Executive KPIs</div><div style="font-size:10px;color:var(--text-muted)">Monday · 9:00 AM EST · PowerBI + PDF</div></div>
+                <span class="status-pill online">ACTIVE</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">🤖</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">AI Intent Analysis — Daily</div><div style="font-size:10px;color:var(--text-muted)">Daily · 11:59 PM EST · Automated</div></div>
+                <span class="status-pill ai">AI AUTO</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">✅</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">Agent QA Scorecard</div><div style="font-size:10px;color:var(--text-muted)">Friday · 5:00 PM EST · HR & Operations</div></div>
+                <span class="status-pill online">ACTIVE</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border-bright)">
+                <span style="font-size:16px">📉</span>
+                <div style="flex:1"><div style="font-size:12px;font-weight:600">Compliance & Risk Report</div><div style="font-size:10px;color:var(--text-muted)">Monthly · 1st of month · Legal & Compliance</div></div>
+                <span class="status-pill online">ACTIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REDIRECT MODULES -->
+    <div id="module-ivr" class="module-container">
+      <div style="padding:30px;text-align:center;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:16px">🔀</div>
+        <div style="font-family:'Rajdhani';font-size:20px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:8px">SMART IVR EDITOR</div>
+        <div style="font-size:13px">Visual drag-and-drop conversational flow builder. See the Bot AI module for the active flow.</div>
+        <button class="btn btn-cyan" style="margin-top:16px" onclick="showModule('bot')">Go to AI Bot Module →</button>
+      </div>
+    </div>
+
+    <div id="module-analytics" class="module-container">
+      <div style="padding:30px;text-align:center;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:16px">📊</div>
+        <div style="font-family:'Rajdhani';font-size:20px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:8px">ADVANCED SPEECH ANALYTICS</div>
+        <div style="font-size:13px">Full speech analytics available in the Quality Assurance module.</div>
+        <button class="btn btn-cyan" style="margin-top:16px" onclick="showModule('qa')">Go to QA Module →</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// Waveforms
+function createWaveform(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  for (let i = 0; i < 30; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    bar.style.animationDelay = (Math.random() * 1) + 's';
+    bar.style.animationDuration = (0.5 + Math.random() * 0.8) + 's';
+    el.appendChild(bar);
+  }
+}
+createWaveform('wave1');
+createWaveform('wave2');
+createWaveform('wave3');
+
+// Dialer
+let dialNum = '';
+function dialPress(k) {
+  if (dialNum.length < 15) {
+    dialNum += k;
+    document.getElementById('dialer-display').textContent = dialNum || '_';
+  }
+}
+function dialClear() {
+  dialNum = dialNum.slice(0, -1);
+  document.getElementById('dialer-display').textContent = dialNum || '_';
+}
+
+// Module navigation
+const moduleMap = {
+  dashboard: { title: 'GENERAL DASHBOARD', sub: 'OVERVIEW' },
+  realtime: { title: 'REAL-TIME MONITOR', sub: 'LIVE MONITORING' },
+  voz: { title: 'CALL CENTER', sub: 'VOICE INBOUND & OUTBOUND' },
+  whatsapp: { title: 'CORPORATE WHATSAPP', sub: 'AI MESSAGING' },
+  email: { title: 'CORPORATE EMAIL', sub: 'INBOX MANAGEMENT' },
+  bot: { title: 'AI CONVERSATIONAL BOT', sub: 'NLU & DIALOGUE ENGINE' },
+  ivr: { title: 'SMART IVR', sub: 'CONVERSATIONAL FLOW' },
+  analytics: { title: 'SPEECH ANALYTICS', sub: 'AI VOICE ANALYSIS' },
+  agentes: { title: 'AGENTS & WFM', sub: 'WORKFORCE MANAGEMENT' },
+  campanas: { title: 'OUTBOUND CAMPAIGNS', sub: 'DIALER & AUTOMATION' },
+  qa: { title: 'QUALITY ASSURANCE', sub: 'AI 100% CALL EVALUATION' },
+  reportes: { title: 'REPORTS & BUSINESS INTELLIGENCE', sub: 'ADVANCED ANALYTICS' },
+};
+
+function showModule(name) {
+  document.querySelectorAll('.module-container').forEach(m => m.classList.remove('active'));
+  const target = document.getElementById('module-' + name);
+  if (target) target.classList.add('active');
+  const info = moduleMap[name];
+  if (info) {
+    document.getElementById('page-title').textContent = info.title;
+    document.getElementById('breadcrumb-sub').textContent = info.sub;
+  }
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+}
+
+// WFM Tabs
+function switchTab(el, tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const parent = el.closest('.module-container');
+  parent.querySelectorAll('.module-container').forEach(t => t.style.display = 'none');
+  document.getElementById(tabId).style.display = 'block';
+}
+
+// Animate bars on load
+document.querySelectorAll('.mini-bar-fill').forEach((bar, i) => {
+  const w = bar.style.width;
+  bar.style.width = '0%';
+  setTimeout(() => { bar.style.width = w; }, 200 + i * 80);
+});
+</script>
+</body>
+</html>
